@@ -62,6 +62,19 @@ the semi-minor axis, and both must be positive.
 1 2
 ```
 
+## Example Output
+
+```text
+Ellipse 1: area=47.124 circumference=25.527 eccentricity=0.800
+Ellipse 2: area=25.133 circumference=19.377 eccentricity=0.866
+Ellipse 3: area=28.274 circumference=18.850 eccentricity=0.000
+Largest area: ellipse 1
+Greatest eccentricity: ellipse 2
+Point (0.000, 0.000) is inside: 1
+Closest boundary among ellipses not containing the point: ecllipse 2
+Ellipse 1 has a larger area than ellipse 2
+```
+
 ## Mathematical Methods
 
 - Standard ellipse area and eccentricity formulas.
