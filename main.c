@@ -20,7 +20,6 @@ int main(void)
     double eccentricity[MAX_ELLIPSE];
     double circumference[MAX_ELLIPSE];
     double areas[MAX_ELLIPSE];
-    double min_dis;
     double dis[MAX_ELLIPSE];
     bool inside[MAX_ELLIPSE] = {false};
 
@@ -132,30 +131,21 @@ int main(void)
     }
 
     //find the ecllipse that has the shortest boundary distance with the target point
-    int count_not_inside = 0;
+    int closest_indx = -1;
 
     for (int i = 0; i < n; i++)
     {
-        if (!inside[i])
-        {
-            dis[count_not_inside] =
-                ellipse_boundary_distance(query_point, ellipse[i]);
+    	if (inside[i])
+    	{
+    		continue;
+    	}
 
-            count_not_inside++;
-        }
-    }
+    	dis[i] = ellipse_boundary_distance(query_point, ellipse[i]);
 
-    if (count_not_inside)
-    {
-        min_dis = dis[0];
-
-        for (int j = 0; j < count_not_inside; j++)
-        {
-            if (dis[j] <= min_dis)
-            {
-                min_dis = dis[j];
-            }
-        }
+    	if (closest_indx == -1 || dis[i] < dis[closest_indx])
+    	{
+    		closest_indx = i;
+    	}
     }
 
     //compare the area of two ecllipse
@@ -198,7 +188,7 @@ int main(void)
 
     printf("Closest boundary among ellipses not containing the point: ");
 
-    if (count_not_inside == 0)
+    if (closest_indx == -1)
     {
         printf("none\n");
     }
@@ -206,7 +196,7 @@ int main(void)
     {
         for (int i = 0; i < n; i++)
         {
-            if (ellipse_boundary_distance(query_point, ellipse[i]) == min_dis)
+            if (!inside[i] && dis[i] == dis[closest_indx])
             {
                 // FIX 6: display ellipse numbers starting from 1
                 printf("ecllipse %d ", i + 1);
