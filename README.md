@@ -29,7 +29,7 @@ A command-line computational geometry application written in C for analysing mul
 Compile the program using Clang:
 
 ```bash
-clang main.c -o ellipse -lm
+clang -Wall -Wextra main.c ellipse.c -o conic -lm
 ```
 
 ## Usage
@@ -37,7 +37,7 @@ clang main.c -o ellipse -lm
 Run the program:
 
 ```bash
-./ellipse
+./conic
 ```
 
 Enter the following information:
