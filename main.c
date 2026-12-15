@@ -1,34 +1,12 @@
-
 #include <stdio.h>
-#include <stdbool.h>
-#include <math.h>
+#include "ellipse.h"
 
-#define MAX_NUM 100
-#define MAX_DEGREES 360
+#define MAX_ELLIPSE 100
 
-typedef struct Point
+typedef struct Areacomparison
 {
-    double x, y;
-} Point;
-
-typedef struct Ecllipse
-{
-    Point center;
-    double a;
-    double b;
-    double angle;
-} Ecllipse;
-
-typedef struct Area_comparison
-{
-    int fir, sec;
-} Area_comparison;
-
-double Area(Ecllipse e1);
-double Eccentricity(Ecllipse e1);
-double Circumference(Ecllipse e1);
-bool Inside(Point pt, Ecllipse e1);
-double shortest_distance_to_boundary(Point pt, Ecllipse e1);
+	int fir, sec;
+} Areacomparison;
 
 int main(void)
 {
@@ -36,21 +14,21 @@ int main(void)
     int n;
     int max_area_number;
     int max_eccentricity_number;
-    Ecllipse ecllipse[MAX_NUM];
+    Ellipse ellipse[MAX_ELLIPSE];
     Point query_point;
-    Area_comparison comp;
-    double eccentricity[MAX_NUM];
-    double circumference[MAX_NUM];
-    double areas[MAX_NUM];
+    Areacomparison comp;
+    double eccentricity[MAX_ELLIPSE];
+    double circumference[MAX_ELLIPSE];
+    double areas[MAX_ELLIPSE];
     double min_dis;
-    double dis[MAX_NUM];
-    bool inside[MAX_NUM] = {false};
+    double dis[MAX_ELLIPSE];
+    bool inside[MAX_ELLIPSE] = {false};
 
     //ask for n
     printf("Enter the number of ecllipse you wanna enter:\n");
 
     // FIX 1: allow up to MAX_NUM ellipses
-    if (scanf("%d", &n) != 1 || n <= 0 || n > MAX_NUM)
+    if (scanf("%d", &n) != 1 || n <= 0 || n > MAX_ELLIPSE)
     {
         printf("Invalid input\n");
         return -1;
@@ -62,20 +40,20 @@ int main(void)
     for (int i = 0; i < n; i++)
     {
         if (scanf("%lf%lf%lf%lf%lf",
-                  &ecllipse[i].center.x,
-                  &ecllipse[i].center.y,
-                  &ecllipse[i].a,
-                  &ecllipse[i].b,
-                  &ecllipse[i].angle) != 5)
+                  &ellipse[i].center.x,
+                  &ellipse[i].center.y,
+                  &ellipse[i].a,
+                  &ellipse[i].b,
+                  &ellipse[i].angle) != 5)
         {
             printf("Invalid input\n");
             return -1;
         }
 
         // FIX 2: check the semi-major and semi-minor axes
-        if (ecllipse[i].a <= 0 ||
-            ecllipse[i].b <= 0 ||
-            ecllipse[i].a < ecllipse[i].b)
+        if (ellipse[i].a <= 0 ||
+            ellipse[i].b <= 0 ||
+            ellipse[i].a < ellipse[i].b)
         {
             printf("Invalid ellipse parameters\n");
             return -1;
@@ -109,17 +87,17 @@ int main(void)
 
     for (int i = 0; i < n; i++)
     {
-        areas[i] = Area(ecllipse[i]);
+        areas[i] = ellipse_area(ellipse[i]);
     }
 
     for (int i = 0; i < n; i++)
     {
-        circumference[i] = Circumference(ecllipse[i]);
+        circumference[i] = ellipse_circumference(ellipse[i]);
     }
 
     for (int i = 0; i < n; i++)
     {
-        eccentricity[i] = Eccentricity(ecllipse[i]);
+        eccentricity[i] = ellipse_eccentricity(ellipse[i]);
     }
 
     //tell which ecllipse has the largest area
@@ -147,7 +125,7 @@ int main(void)
     //tell the target point is in which ecllipses
     for (int i = 0; i < n; i++)
     {
-        if (Inside(query_point, ecllipse[i]))
+        if (ellipse_inside(query_point, ellipse[i]))
         {
             inside[i] = true;
         }
@@ -161,7 +139,7 @@ int main(void)
         if (!inside[i])
         {
             dis[count_not_inside] =
-                shortest_distance_to_boundary(query_point, ecllipse[i]);
+                ellipse_boundary_distance(query_point, ellipse[i]);
 
             count_not_inside++;
         }
@@ -185,12 +163,12 @@ int main(void)
     int smaller_one = comp.sec;
     bool equal_area = false;
 
-    if (Area(ecllipse[comp.fir]) < Area(ecllipse[comp.sec]))
+    if (ellipse_area(ellipse[comp.fir]) < ellipse_area(ellipse[comp.sec]))
     {
         bigger_one = comp.sec;
         smaller_one = comp.fir;
     }
-    else if (Area(ecllipse[comp.fir]) == Area(ecllipse[comp.sec]))
+    else if (ellipse_area(ellipse[comp.fir]) == ellipse_area(ellipse[comp.sec]))
     {
         equal_area = true;
     }
@@ -228,7 +206,7 @@ int main(void)
     {
         for (int i = 0; i < n; i++)
         {
-            if (shortest_distance_to_boundary(query_point, ecllipse[i]) == min_dis)
+            if (ellipse_boundary_distance(query_point, ellipse[i]) == min_dis)
             {
                 // FIX 6: display ellipse numbers starting from 1
                 printf("ecllipse %d ", i + 1);
@@ -251,75 +229,4 @@ int main(void)
     }
 
     return 0;
-}
-
-//define all kinds of functions
-double Area(Ecllipse e1)
-{
-    return M_PI * e1.a * e1.b;
-}
-
-double Eccentricity(Ecllipse e1)
-{
-    return sqrt(1 - pow(e1.b, 2) / pow(e1.a, 2));
-}
-
-double Circumference(Ecllipse e1)
-{
-    // FIX 8: correct the circumference formula
-    return M_PI * (3 * (e1.a + e1.b)
-           - sqrt((3 * e1.a + e1.b) * (e1.a + 3 * e1.b)));
-}
-
-bool Inside(Point pt, Ecllipse e1)
-{
-    double radians = e1.angle * M_PI / 180.0;
-    double dx = pt.x - e1.center.x;
-    double dy = pt.y - e1.center.y;
-
-    double local_x = dx * cos(radians) + dy * sin(radians);
-    double local_y = dx * -sin(radians) + dy * cos(radians);
-
-    if (pow(local_x, 2) / pow(e1.a, 2)
-        + pow(local_y, 2) / pow(e1.b, 2) <= 1)
-    {
-        return true;
-    }
-
-    return false;
-}
-
-double shortest_distance_to_boundary(Point pt, Ecllipse e1)
-{
-    double dis[MAX_DEGREES];
-    double min_dis;
-    double radians_angle = e1.angle * M_PI / 180.0;
-
-    for (int i = 0; i < 360; i++)
-    {
-        double t = 2.0 * M_PI * i / 360.0;
-
-        double qx = e1.center.x
-                  + e1.a * cos(t) * cos(radians_angle)
-                  - e1.b * sin(t) * sin(radians_angle);
-
-        double qy = e1.center.y
-                  + e1.a * cos(t) * sin(radians_angle)
-                  + e1.b * sin(t) * cos(radians_angle);
-
-        dis[i] = sqrt((qx - pt.x) * (qx - pt.x)
-                    + (qy - pt.y) * (qy - pt.y));
-    }
-
-    min_dis = dis[0];
-
-    for (int j = 1; j < 360; j++)
-    {
-        if (dis[j] < min_dis)
-        {
-            min_dis = dis[j];
-        }
-    }
-
-    return min_dis;
 }
