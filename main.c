@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include "ellipse.h"
+#include "numeric.h"
 
 #define MAX_ELLIPSE 100
 
@@ -153,14 +154,14 @@ int main(void)
     int smaller_one = comp.sec;
     bool equal_area = false;
 
-    if (ellipse_area(ellipse[comp.fir]) < ellipse_area(ellipse[comp.sec]))
+    if (nearly_equal(areas[comp.fir], areas[comp.sec]))
+    {
+        equal_area = true;
+    }
+    else if (areas[comp.fir] < areas[comp.sec])
     {
         bigger_one = comp.sec;
         smaller_one = comp.fir;
-    }
-    else if (ellipse_area(ellipse[comp.fir]) == ellipse_area(ellipse[comp.sec]))
-    {
-        equal_area = true;
     }
 
     //display the output
@@ -196,7 +197,7 @@ int main(void)
     {
         for (int i = 0; i < n; i++)
         {
-            if (!inside[i] && dis[i] == dis[closest_indx])
+            if (!inside[i] && nearly_equal(dis[i], dis[closest_indx]))
             {
                 // FIX 6: display ellipse numbers starting from 1
                 printf("ecllipse %d ", i + 1);
