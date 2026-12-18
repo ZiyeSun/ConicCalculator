@@ -15,9 +15,13 @@ double ellipse_eccentricity(Ellipse e1)
 
 double ellipse_circumference(Ellipse e1)
 {
-    // FIX 8: correct the circumference formula
-    return M_PI * (3 * (e1.a + e1.b)
-           - sqrt((3 * e1.a + e1.b) * (e1.a + 3 * e1.b)));
+    double ratio;
+    double h;
+
+    ratio = (e1.a - e1.b) / (e1.a + e1.b);
+    h = ratio *ratio;
+
+    return M_PI * (e1.a + e1.b) * (1 + (3 * h) / (10 + sqrt(4 - 3 * h)));
 }
 
 bool ellipse_inside(Point pt, Ellipse e1)
