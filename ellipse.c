@@ -44,8 +44,7 @@ bool ellipse_inside(Point pt, Ellipse e1)
 
 double ellipse_boundary_distance(Point pt, Ellipse e1)
 {
-    double dis[MAX_DEGREES];
-    double min_dis;
+    double min_dis = INFINITY;
     double radians_angle = e1.angle * M_PI / 180.0;
 
     for (int i = 0; i < MAX_DEGREES; i++)
@@ -63,17 +62,9 @@ double ellipse_boundary_distance(Point pt, Ellipse e1)
         double dx = qx - pt.x;
         double dy = qy - pt.y;
 
-        dis[i] = hypot(dx, dy);
-    }
+        double current_dis = hypot(dx, dy);
 
-    min_dis = dis[0];
-
-    for (int j = 1; j < MAX_DEGREES; j++)
-    {
-        if (dis[j] < min_dis)
-        {
-            min_dis = dis[j];
-        }
+        min_dis = fmin(current_dis, min_dis);
     }
 
     return min_dis;
