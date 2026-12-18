@@ -25,7 +25,7 @@ double ellipse_circumference(Ellipse e1)
     return M_PI * (e1.a + e1.b) * (1 + (3 * h) / (10 + sqrt(4 - 3 * h)));
 }
 
-bool ellipse_inside(Point pt, Ellipse e1)
+PointPosition position(Point pt, Ellipse e1)
 {
     double radians = e1.angle * M_PI / 180.0;
     double dx = pt.x - e1.center.x;
@@ -34,14 +34,18 @@ bool ellipse_inside(Point pt, Ellipse e1)
     double local_x = dx * cos(radians) + dy * sin(radians);
     double local_y = dx * -sin(radians) + dy * cos(radians);
 
-    double D = hypot(local_x, local_y);
+    double D = hypot(local_x / e1.a, local_y / e1.b);
 
-    if (D < 1 || nearly_equal(D, 1))
+    if (D < 1.0)
     {
-        return true;
+        return INSIDE;
+    }
+    else if (nearly_equal(D, 1.0))
+    {
+        return ON_BOUNDARY;
     }
     
-    return false;
+    return OUTSIDE;  
 }
 
 double ellipse_boundary_distance(Point pt, Ellipse e1)

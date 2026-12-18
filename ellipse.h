@@ -12,13 +12,20 @@ typedef struct Ellipse
     double angle;
 } Ellipse;
 
+typedef enum PointPosition
+{
+    INSIDE,
+    ON_BOUNDARY,
+    OUTSIDE
+} PointPosition;
+
 double ellipse_area(Ellipse e1);
 
 double ellipse_eccentricity(Ellipse e1);
 
 double ellipse_circumference(Ellipse e1);
 
-bool ellipse_inside(Point pt, Ellipse e1);
+PointPosition position(Point pt, Ellipse e1);
 
 double ellipse_boundary_distance(Point pt, Ellipse e1);
 

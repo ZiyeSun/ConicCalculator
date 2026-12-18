@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stdbool.h>
 #include "ellipse.h"
 #include "numeric.h"
 
@@ -24,9 +25,12 @@ int main(void)
     double circumference[MAX_ELLIPSE];
     double areas[MAX_ELLIPSE];
     double dis[MAX_ELLIPSE];
-    bool inside[MAX_ELLIPSE] = {false};
+    PointPosition positions[MAX_ELLIPSE];
     int count_max_area = 0;
     int count_max_eccentricity = 0;
+    bool found_inside = false;
+    bool found_outside = false;
+    bool found_onboundary = false;
 
     //ask for n
     printf("Enter the number of ecllipse you wanna enter:\n");
@@ -142,32 +146,37 @@ int main(void)
         }
     }
 
-
-    //tell the target point is in which ecllipses
-    for (int i = 0; i < n; i++)
-    {
-        if (ellipse_inside(query_point, ellipse[i]))
-        {
-            inside[i] = true;
-        }
-    }
-
-    //find the ecllipse that has the shortest boundary distance with the target point
+    //declare the relationship between the query point and each ellipse
+    //find the ecllipse that has the shortest boundary distance with the target point  
     int closest_indx = -1;
-
     for (int i = 0; i < n; i++)
     {
-    	if (inside[i])
-    	{
-    		continue;
-    	}
+        positions[i] = position(query_point, ellipse[i]);
 
-    	dis[i] = ellipse_boundary_distance(query_point, ellipse[i]);
+        if (positions[i] == INSIDE)
+        {           
+            found_inside = true;
+        }
+        else if ( positions[i] == OUTSIDE)
+        {          
+            found_outside = true;
+        }
+        else
+        {
+            found_onboundary = true;
+        }
 
-    	if (closest_indx == -1 || dis[i] < dis[closest_indx])
-    	{
-    		closest_indx = i;
-    	}
+        if (positions[i] != OUTSIDE)
+        {
+            continue;
+        }
+
+        dis[i] = ellipse_boundary_distance(query_point, ellipse[i]);
+
+        if (closest_indx == -1 || dis[i] < dis[closest_indx])
+        {
+            closest_indx = i;
+        }
     }
 
     //compare the area of two ecllipse
@@ -207,16 +216,56 @@ int main(void)
     }
     printf("\n");
 
-    printf("Point (%.3lf, %.3lf) is inside:", query_point.x, query_point.y);
-
-    for (int i = 0; i < n; i++)
+    //display the relationship between the point and each ellipse
+    printf("Point (%.3lf, %.3lf) is inside: ", query_point.x, query_point.y);
+    if (!found_inside)
     {
-        if (inside[i])
+        printf("none");
+    }
+    else
+    {
+        for (int i = 0; i < n; i++)
         {
-            printf(" %d", i + 1);
+            if (positions[i] == INSIDE)
+            {
+                printf("ellipse %d ", i + 1);
+            }
         }
     }
+    printf("\n");
 
+    printf("Point (%.3lf, %.3lf) is outside: ", query_point.x, query_point.y);
+    if (!found_outside)
+    {
+        printf("none");
+    }
+    else
+    {
+        for (int i = 0; i < n; i++)
+        {
+            if (positions[i] == OUTSIDE)
+            {
+                printf("ellipse %d ", i + 1);
+            }
+        }
+    }  
+    printf("\n");
+
+    printf("Point (%.3lf, %.3lf) is on the boundary of: ", query_point.x, query_point.y);
+    if (!found_onboundary)
+    {
+        printf("none");
+    }
+    else
+    {
+        for (int i = 0; i < n; i++)
+        {
+            if (positions[i] == ON_BOUNDARY)
+            {
+                printf("ellipse %d ", i + 1);
+            }
+        }
+    }  
     printf("\n");
 
     printf("Closest boundary among ellipses not containing the point: ");
@@ -229,10 +278,10 @@ int main(void)
     {
         for (int i = 0; i < n; i++)
         {
-            if (!inside[i] && nearly_equal(dis[i], dis[closest_indx]))
+            if (positions[i] == OUTSIDE && nearly_equal(dis[i], dis[closest_indx]))
             {
                 // FIX 6: display ellipse numbers starting from 1
-                printf("ecllipse %d ", i + 1);
+                printf("ellipse %d ", i + 1);
             }
         }
 
