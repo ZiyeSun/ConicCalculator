@@ -1,5 +1,6 @@
 #include "ellipse.h"
 #include <math.h>
+#include "numeric.h"
 
 #define MAX_DEGREES 360
 
@@ -33,12 +34,13 @@ bool ellipse_inside(Point pt, Ellipse e1)
     double local_x = dx * cos(radians) + dy * sin(radians);
     double local_y = dx * -sin(radians) + dy * cos(radians);
 
-    if (pow(local_x, 2) / pow(e1.a, 2)
-        + pow(local_y, 2) / pow(e1.b, 2) <= 1)
+    double D = hypot(local_x, local_y);
+
+    if (D < 1 || nearly_equal(D, 1))
     {
         return true;
     }
-
+    
     return false;
 }
 
