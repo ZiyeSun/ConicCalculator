@@ -10,7 +10,7 @@ double ellipse_area(Ellipse e1)
 
 double ellipse_eccentricity(Ellipse e1)
 {
-    return sqrt(1 - pow(e1.b, 2) / pow(e1.a, 2));
+    return sqrt(((e1.a - e1.b) / e1.a) * (1 + e1.b / e1.a));
 }
 
 double ellipse_circumference(Ellipse e1)
