@@ -60,8 +60,10 @@ double ellipse_boundary_distance(Point pt, Ellipse e1)
                   + e1.a * cos(t) * sin(radians_angle)
                   + e1.b * sin(t) * cos(radians_angle);
 
-        dis[i] = sqrt((qx - pt.x) * (qx - pt.x)
-                    + (qy - pt.y) * (qy - pt.y));
+        double dx = qx - pt.x;
+        double dy = qy - pt.y;
+
+        dis[i] = hypot(dx, dy);
     }
 
     min_dis = dis[0];
