@@ -13,8 +13,10 @@ int main(void)
 {
     //declare the variables
     int n;
-    int max_area_number;
-    int max_eccentricity_number;
+    int max_area_number[MAX_ELLIPSE];
+    double single_max_area;
+    int max_eccentricity_number[MAX_ELLIPSE];
+    double single_max_eccentricity;
     Ellipse ellipse[MAX_ELLIPSE];
     Point query_point;
     Areacomparison comp;
@@ -23,6 +25,8 @@ int main(void)
     double areas[MAX_ELLIPSE];
     double dis[MAX_ELLIPSE];
     bool inside[MAX_ELLIPSE] = {false};
+    int count_max_area = 0;
+    int count_max_eccentricity = 0;
 
     //ask for n
     printf("Enter the number of ecllipse you wanna enter:\n");
@@ -100,27 +104,44 @@ int main(void)
         eccentricity[i] = ellipse_eccentricity(ellipse[i]);
     }
 
-    //tell which ecllipse has the largest area
-    max_area_number = 0;
+    //tell which ecllipse(s) has the largest area
+    single_max_area = areas[0];
+    for (int i = 0; i < n; i++)
+    {
+        if (areas[i] > single_max_area)
+        {
+            single_max_area = areas[i];
+        }
+    }
 
     for (int i = 0; i < n; i++)
     {
-        if (areas[i] >= areas[max_area_number])
+        if (nearly_equal(single_max_area, areas[i]))
         {
-            max_area_number = i;
+            max_area_number[count_max_area] = i;
+            count_max_area++;
         }
     }
 
     //tell which ecllipse has the greatest eccentricity
-    max_eccentricity_number = 0;
+    single_max_eccentricity = eccentricity[0];
+    for (int i = 0; i < n; i++)
+    {
+        if (eccentricity[i] > single_max_eccentricity)
+        {
+            single_max_eccentricity = eccentricity[i];
+        }
+    }
 
     for (int i = 0; i < n; i++)
     {
-        if (eccentricity[i] >= eccentricity[max_eccentricity_number])
+        if (nearly_equal(single_max_eccentricity, eccentricity[i]))
         {
-            max_eccentricity_number = i;
+            max_eccentricity_number[count_max_eccentricity] = i;
+            count_max_eccentricity++;
         }
     }
+
 
     //tell the target point is in which ecllipses
     for (int i = 0; i < n; i++)
@@ -172,8 +193,19 @@ int main(void)
     }
 
     // FIX 5: display ellipse numbers starting from 1
-    printf("Largest area: ellipse %d\n", max_area_number + 1);
-    printf("Greatest eccentricity: ellipse %d\n", max_eccentricity_number + 1);
+    printf("Largest area: ");
+    for (int i = 0; i < count_max_area; i++)
+    {
+        printf("ellipse %d ", max_area_number[i] + 1);
+    }
+    printf("\n");
+    
+    printf("Greatest eccentricity: ");
+    for (int i = 0; i < count_max_eccentricity; i++)
+    {
+        printf("ellipse %d ", max_eccentricity_number[i] + 1);
+    }
+    printf("\n");
 
     printf("Point (%.3lf, %.3lf) is inside:", query_point.x, query_point.y);
 
