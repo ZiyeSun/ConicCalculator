@@ -34,6 +34,8 @@ int main(void)
 	Point p12 = {0, 0};
 	Point p13 = {20, 20};
 	Point p15 = {5 * sqrt(3), 5};
+
+	Point p16 = {4.8, 6.4};
 	
 //check for the ellipse area, eccentricity and circumference.
 	//for ellipse 1
@@ -87,7 +89,13 @@ int main(void)
 	assert(position(p13, e5) == OUTSIDE);
 	assert(position(p15, e5) == ON_BOUNDARY);
 
-	printf("Pass all 30 cases!\n");
+//chech for the shortest boundary distance
+	assert(nearly_equal(ellipse_boundary_distance(p3, e1), 1));
+	assert(nearly_equal(ellipse_boundary_distance(p6, e2), 3));
+	assert(nearly_equal(ellipse_boundary_distance(p16, e2), hypot(1.8, 4.0)));
+	assert(nearly_equal(ellipse_boundary_distance(p9, e3), 2));
+
+	printf("Pass all 34 cases!\n");
 
 
 return 0;

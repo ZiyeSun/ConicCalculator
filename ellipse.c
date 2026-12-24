@@ -48,30 +48,60 @@ PointPosition position(Point pt, Ellipse e1)
     return OUTSIDE;  
 }
 
+static double ellipse_equation(Ellipse e1, Point p1, double lambda)
+{
+    double term1 = (e1.a * p1.x) / (e1.a * e1.a + lambda);
+    double term2 = (e1.b * p1.y) / (e1.b * e1.b + lambda);
+
+    return term1 * term1 + term2 * term2 - 1;
+}
+
 double ellipse_boundary_distance(Point pt, Ellipse e1)
 {
-    double min_dis = INFINITY;
+    double dis;
     double radians_angle = e1.angle * M_PI / 180.0;
+    double lambda;
 
-    for (int i = 0; i < MAX_DEGREES; i++)
+    double low = 0.0;
+    double high = 1.0;
+
+    double dx = pt.x - e1.center.x;
+    double dy = pt.y - e1.center.y;
+
+    Point local_pt;
+
+    local_pt.x = dx * cos(radians_angle) + dy * sin(radians_angle);
+    local_pt.y = -dx * sin(radians_angle) + dy * cos(radians_angle);
+ 
+    while (ellipse_equation(e1, local_pt, high) > 0)
     {
-        double t = 2.0 * M_PI * i / MAX_DEGREES;
-
-        double qx = e1.center.x
-                  + e1.a * cos(t) * cos(radians_angle)
-                  - e1.b * sin(t) * sin(radians_angle);
-
-        double qy = e1.center.y
-                  + e1.a * cos(t) * sin(radians_angle)
-                  + e1.b * sin(t) * cos(radians_angle);
-
-        double dx = qx - pt.x;
-        double dy = qy - pt.y;
-
-        double current_dis = hypot(dx, dy);
-
-        min_dis = fmin(current_dis, min_dis);
+        high *= 2.0;
     }
 
-    return min_dis;
+    for (int i = 0; i < 100; i++)
+    {
+        double mid = low + (high - low) / 2.0;
+
+        if (mid == high || mid == low)
+        {
+            break;
+        }
+        else if (ellipse_equation(e1, local_pt, mid) > 0)
+        {
+            low = mid;
+        }
+        else
+        {
+            high = mid;
+        }
+    }
+
+    lambda = low + (high - low) / 2.0;
+
+    double qx = (e1.a * e1.a * local_pt.x) / (e1.a * e1.a + lambda);
+    double qy = (e1.b * e1.b * local_pt.y) / (e1.b * e1.b + lambda);
+
+    dis = hypot(qx - local_pt.x, qy - local_pt.y);
+
+    return (dis);
 }
