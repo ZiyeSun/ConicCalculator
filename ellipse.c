@@ -25,24 +25,35 @@ double ellipse_circumference(Ellipse e1)
     return M_PI * (e1.a + e1.b) * (1 + (3 * h) / (10 + sqrt(4 - 3 * h)));
 }
 
-PointPosition position(Point pt, Ellipse e1)
+static Point ellipse_to_local(Point pt, Ellipse e1)
 {
-    double radians = e1.angle * M_PI / 180.0;
+    Point local_pt;
+
+    double radians_angle = e1.angle * M_PI / 180.0;
+
     double dx = pt.x - e1.center.x;
     double dy = pt.y - e1.center.y;
 
-    double local_x = dx * cos(radians) + dy * sin(radians);
-    double local_y = dx * -sin(radians) + dy * cos(radians);
+    local_pt.x = dx * cos(radians_angle) + dy * sin(radians_angle);
+    local_pt.y = -dx * sin(radians_angle) + dy * cos(radians_angle);
 
-    double D = hypot(local_x / e1.a, local_y / e1.b);
+    return local_pt;
+}
 
+PointPosition position(Point pt, Ellipse e1)
+{
+    Point local_pt = ellipse_to_local(pt, e1);
+
+    double D = hypot(local_pt.x / e1.a, local_pt.y / e1.b);
+
+    if (nearly_equal(D, 1.0))
+    {
+        return ON_BOUNDARY;
+    }
+    
     if (D < 1.0)
     {
         return INSIDE;
-    }
-    else if (nearly_equal(D, 1.0))
-    {
-        return ON_BOUNDARY;
     }
     
     return OUTSIDE;  
@@ -59,20 +70,13 @@ static double ellipse_equation(Ellipse e1, Point p1, double lambda)
 double ellipse_boundary_distance(Point pt, Ellipse e1)
 {
     double dis;
-    double radians_angle = e1.angle * M_PI / 180.0;
     double lambda;
 
     double low = 0.0;
     double high = 1.0;
 
-    double dx = pt.x - e1.center.x;
-    double dy = pt.y - e1.center.y;
+    Point local_pt = ellipse_to_local(pt, e1);
 
-    Point local_pt;
-
-    local_pt.x = dx * cos(radians_angle) + dy * sin(radians_angle);
-    local_pt.y = -dx * sin(radians_angle) + dy * cos(radians_angle);
- 
     while (ellipse_equation(e1, local_pt, high) > 0)
     {
         high *= 2.0;
