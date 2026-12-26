@@ -96,15 +96,7 @@ int main(void)
     for (int i = 0; i < n; i++)
     {
         areas[i] = ellipse_area(ellipse[i]);
-    }
-
-    for (int i = 0; i < n; i++)
-    {
         circumference[i] = ellipse_circumference(ellipse[i]);
-    }
-
-    for (int i = 0; i < n; i++)
-    {
         eccentricity[i] = ellipse_eccentricity(ellipse[i]);
     }
 
